@@ -1,0 +1,19 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S311"]
+# Synthetic data only: a seeded random generator is the point, not a security risk.
+"app/seed/*" = ["S311", "E501"]
+"migrations/env.py" = ["E402"]
+# FastAPI declares dependencies as Depends(...) default arguments; that is its documented idiom.
+"app/api/*" = ["B008"]
