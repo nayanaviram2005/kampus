@@ -1,0 +1,39 @@
+# secrets and local config
+.env
+.env.*
+!.env.example
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# local data
+*.sqlite3
+*.log
+
+.uvicorn.log
+.vite.log
+.pytest-full.log
+uploads/
+backups/
+
+# office lock files and local assistant settings
+~$*
+.claude/settings.local.json
+
+# local assistant files
+.claude/
