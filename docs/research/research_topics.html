@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Research topics for KAMPUS</title>
+<style>
+  @page { size: A4; margin: 14mm 12mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.4; color: #1a1a1a; }
+  h1 { font-size: 19pt; margin: 0 0 8px; border-bottom: 2px solid #333; padding-bottom: 6px; }
+  h2 { font-size: 13.5pt; margin: 18px 0 6px; color: #12355b; page-break-after: avoid; }
+  p, ul, ol { margin: 6px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  th, td { border: 1px solid #b5b5b5; padding: 4px 6px; vertical-align: top; text-align: left; font-size: 9pt; }
+  th { background: #e8eef5; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #f2f2f2; padding: 0 2px; }
+  hr { border: 0; border-top: 1px solid #ccc; margin: 14px 0; }
+</style>
+</head>
+<body>
+
+<h1>Research topics for KAMPUS, the ones that are easy to skip</h1>
+
+<p>Priority key: <strong>P0</strong> = research before you write code, <strong>P1</strong> = research while building, <strong>P2</strong> = nice to have.</p>
+
+<h2>0. Scale reality check (read this first)</h2>
+<p>The brief says about 2,000 students. That is a <strong>small</strong> system. A single well-tuned server handles it. Most "load balancing" advice is overkill here, and the judges will care more about whether you understand your actual load than whether you drew a Kubernetes diagram.</p>
+<p>Work out your real numbers:</p>
+<ul>
+  <li><strong>Total users:</strong> about 2,000 students plus maybe 100–200 staff.</li>
+  <li><strong>Peak concurrency:</strong> perhaps 10–20% of students online at once, so 200–400 users.</li>
+  <li><strong>Burst events, not average load, are the danger:</strong>
+    <ul>
+      <li>a notice blast to everyone at once</li>
+      <li>the fee deadline day</li>
+      <li>Sunday evening gate-pass and leave rush</li>
+      <li>results or attendance publication</li>
+      <li>mess feedback at meal times</li>
+    </ul>
+  </li>
+  <li><strong>Rough request rate:</strong> 400 users × about 1 request per 5 seconds is about 80 requests per second at the extreme peak. A basic Node or Python server on a small VM does that.</li>
+</ul>
+
+<h2>1. Scalability and load (what you asked about)</h2>
+<table>
+<tr><th>Priority</th><th>Topic</th><th>What to research</th><th>Key terms</th></tr>
+<tr><td>P0</td><td>Capacity estimation</td><td>Peak concurrency, requests per second, DB connections, storage growth per year</td><td>back-of-envelope estimation, Little's law, peak-to-average ratio</td></tr>
+<tr><td>P0</td><td>Database bottlenecks</td><td>Most real slowness comes from the DB, not the app server</td><td>indexes, N+1 queries, <code>EXPLAIN</code>, pagination, connection pooling (PgBouncer)</td></tr>
+<tr><td>P0</td><td>Notification fan-out</td><td>Sending one notice to 2,000 people without blocking the request or hammering the DB</td><td>background workers, job queues, batching, fan-out on write vs read</td></tr>
+<tr><td>P1</td><td>Caching</td><td>What to cache (timetable, menu, notices), what never to cache (balances, approvals)</td><td>Redis, HTTP cache headers, ETag, cache invalidation, TTL</td></tr>
+<tr><td>P1</td><td>Load balancing basics</td><td>Where it actually helps, and when one server is enough</td><td>reverse proxy, Nginx, round robin vs least connections, health checks, sticky sessions vs stateless</td></tr>
+<tr><td>P1</td><td>Horizontal vs vertical scaling</td><td>Why stateless app servers matter</td><td>stateless design, session storage, shared state</td></tr>
+<tr><td>P1</td><td>Rate limiting and backpressure</td><td>Protecting yourself from a stampede and from abuse</td><td>token bucket, leaky bucket, 429 handling, retry with jitter</td></tr>
+<tr><td>P1</td><td>Load testing</td><td>Prove your numbers instead of asserting them</td><td>k6, Locust, Artillery, p95/p99 latency, ramp-up and spike tests</td></tr>
+<tr><td>P2</td><td>CDN and static delivery</td><td>Fast first load on poor networks</td><td>CDN, Brotli/gzip, image formats (WebP/AVIF), HTTP/2</td></tr>
+<tr><td>P2</td><td>Read replicas, sharding</td><td>Probably unnecessary at 2,000 users. Know why you chose not to.</td><td>read replica, replication lag</td></tr>
+</table>
+
+<h2>2. Cybersecurity (the biggest vibe-coding blind spot)</h2>
+<table>
+<tr><th>Priority</th><th>Topic</th><th>What to research</th><th>Key terms</th></tr>
+<tr><td>P0</td><td>Authorisation, not just login</td><td>The most common real flaw: a student changing an ID in the URL and seeing another student's data</td><td>IDOR, BOLA, RBAC, object-level authorisation, "deny by default"</td></tr>
+<tr><td>P0</td><td>Authentication design</td><td>Roll-your-own login is risky</td><td>password hashing (argon2, bcrypt), OTP login, session vs JWT, token expiry, refresh tokens, logout and revocation</td></tr>
+<tr><td>P0</td><td>OWASP Top 10 and API Top 10</td><td>The standard checklist judges recognise</td><td>injection, XSS, CSRF, broken access control, SSRF, security misconfiguration</td></tr>
+<tr><td>P0</td><td>Input validation and SQL injection</td><td>Never trust the client, including hidden form fields</td><td>parameterised queries, ORM safety, schema validation (Zod, Pydantic)</td></tr>
+<tr><td>P0</td><td>Secrets management</td><td>API keys committed to Git is the classic mistake</td><td><code>.env</code>, secret scanning, rotating keys, <code>.gitignore</code></td></tr>
+<tr><td>P0</td><td>Signed, expiring QR codes</td><td>A gate-pass QR that can be screenshotted, forwarded or forged</td><td>HMAC or JWT signing, nonces, short expiry, single-use, replay protection</td></tr>
+<tr><td>P1</td><td>Security headers and CORS</td><td>A wildcard CORS policy is a frequent vibe-coding default</td><td>CSP, HSTS, <code>X-Frame-Options</code>, SameSite cookies, CORS allow-lists</td></tr>
+<tr><td>P1</td><td>File uploads</td><td>Certificate requests and complaint photos are an attack surface</td><td>MIME sniffing, size limits, extension allow-list, storing outside the web root, antivirus scanning, EXIF stripping</td></tr>
+<tr><td>P1</td><td>Brute force and credential stuffing</td><td>OTP and login endpoints get hammered</td><td>lockout, rate limits per account and IP, CAPTCHA trade-offs</td></tr>
+<tr><td>P1</td><td>SMS and OTP risks</td><td>SMS fallback creates new attack paths</td><td>SIM swap, SMS spoofing, OTP interception, sender ID verification, shared-phone risk</td></tr>
+<tr><td>P1</td><td>Dependency security</td><td>Vibe-coded apps pull in many packages</td><td><code>npm audit</code>, Dependabot, lockfiles, supply-chain attacks</td></tr>
+<tr><td>P1</td><td>Audit log integrity</td><td>The brief requires an audit trail. It must be tamper-evident.</td><td>append-only logs, hash chaining, who/what/when/where, no edits or deletes</td></tr>
+<tr><td>P1</td><td>Privileged accounts</td><td>Wardens and admins are the high-value targets</td><td>least privilege, separation of duties, MFA for staff, break-glass access</td></tr>
+<tr><td>P2</td><td>Threat modelling</td><td>A structured way to find what you missed</td><td>STRIDE, data-flow diagrams, abuse cases</td></tr>
+<tr><td>P2</td><td>LLM chatbot security</td><td>If you add the FAQ bot</td><td>prompt injection, data leakage, system prompt exposure, tool permissions</td></tr>
+<tr><td>P2</td><td>Penetration basics</td><td>Test your own app</td><td>OWASP ZAP, Burp Suite Community, basic scanning</td></tr>
+</table>
+
+<h2>3. Data, privacy and compliance</h2>
+<table>
+<tr><th>Priority</th><th>Topic</th><th>What to research</th><th>Key terms</th></tr>
+<tr><td>P0</td><td>Indian data protection law</td><td>You'd store student and parent details, possibly minors</td><td>DPDP Act 2023 and its rules (check the current status), consent, purpose limitation, data principal rights</td></tr>
+<tr><td>P0</td><td>Data minimisation</td><td>Collect only what each workflow needs</td><td>PII classification, field-level necessity</td></tr>
+<tr><td>P1</td><td>Encryption</td><td>Protecting data in transit and at rest</td><td>TLS everywhere, encryption at rest, field-level encryption for sensitive IDs</td></tr>
+<tr><td>P1</td><td>Retention and deletion</td><td>Gate logs and complaints should not live forever</td><td>retention policy, anonymisation, right to erasure</td></tr>
+<tr><td>P1</td><td>Access logging for sensitive data</td><td>Who viewed whose record</td><td>read-access audit, purpose logging</td></tr>
+<tr><td>P2</td><td>Parental consent for gate passes</td><td>Hostel contexts involve parents</td><td>consent records, notification to guardians</td></tr>
+</table>
+
+<h2>4. Reliability and correctness (where vibe-coded apps break quietly)</h2>
+<table>
+<tr><th>Priority</th><th>Topic</th><th>What to research</th><th>Key terms</th></tr>
+<tr><td>P0</td><td>Request lifecycle as a state machine</td><td>Open → Assigned → In progress → Resolved → Closed. Invalid transitions must be impossible.</td><td>finite state machine, allowed transitions, transition guards</td></tr>
+<tr><td>P0</td><td>Race conditions and double actions</td><td>Two wardens approving the same pass, a QR scanned twice</td><td>transactions, row locking, optimistic concurrency, unique constraints</td></tr>
+<tr><td>P0</td><td>Idempotency</td><td>Retries on a bad network create duplicate complaints</td><td>idempotency keys, deduplication, exactly-once vs at-least-once</td></tr>
+<tr><td>P1</td><td>Offline-first sync</td><td>Requests made offline must sync without duplicates or lost edits</td><td>service workers, IndexedDB, background sync, conflict resolution, last-write-wins vs CRDT</td></tr>
+<tr><td>P1</td><td>Time and time zones</td><td>SLA ageing, gate times and curfews all depend on this</td><td>store UTC, display IST, clock skew on devices, server-side timestamps only</td></tr>
+<tr><td>P1</td><td>SLA and escalation logic</td><td>Ageing buckets and auto-escalation need precise definitions</td><td>business hours vs calendar hours, pause conditions, holidays</td></tr>
+<tr><td>P1</td><td>Database migrations</td><td>Changing the schema without losing data</td><td>migration tools (Alembic, Prisma, Flyway), rollback</td></tr>
+<tr><td>P1</td><td>Backups and restore</td><td>An untested backup isn't a backup</td><td>point-in-time recovery, restore drills, RPO and RTO</td></tr>
+<tr><td>P1</td><td>Graceful degradation</td><td>The SMS gateway or DB is down mid-demo</td><td>circuit breakers, fallbacks, retry queues, dead-letter queues</td></tr>
+<tr><td>P2</td><td>Soft delete vs hard delete</td><td>Audit trails need history</td><td>tombstones, archive tables</td></tr>
+</table>
+
+<h2>5. Communication layer (notifications)</h2>
+<table>
+<tr><th>Priority</th><th>Topic</th><th>What to research</th><th>Key terms</th></tr>
+<tr><td>P0</td><td>Delivery vs read vs acted</td><td>Each is a different, hard-to-measure event</td><td>delivery receipts, read receipts, tracking pixels, deep links</td></tr>
+<tr><td>P1</td><td>Web push on low-end phones</td><td>Support is uneven and battery savers kill it</td><td>Web Push API, VAPID, FCM, notification permission UX</td></tr>
+<tr><td>P1</td><td>SMS gateway realities in India</td><td>Cost, templates and regulation</td><td>DLT registration, TRAI rules, sender IDs, template approval, delivery reports</td></tr>
+<tr><td>P1</td><td>Audience targeting</td><td>Dynamic groups by batch, branch, hostel and year</td><td>segment queries, group membership rules</td></tr>
+<tr><td>P1</td><td>Notification fatigue</td><td>Too many alerts get ignored, which defeats the point</td><td>priority levels, digests, quiet hours, user preferences</td></tr>
+<tr><td>P2</td><td>WhatsApp Business API</td><td>Where students already are, but it has policy and cost limits</td><td>template messages, opt-in, session windows</td></tr>
+</table>
+
+<h2>6. Accessibility, low bandwidth and low-end devices</h2>
+<table>
+<tr><th>Priority</th><th>Topic</th><th>What to research</th><th>Key terms</th></tr>
+<tr><td>P0</td><td>Performance budgets</td><td>Define a target (for example, usable on 3G in under 5 seconds)</td><td>Lighthouse, Core Web Vitals, bundle size budgets, throttling in DevTools</td></tr>
+<tr><td>P0</td><td>PWA fundamentals</td><td>Installable, offline-capable, low-footprint</td><td>service worker, manifest, cache strategies (cache-first, stale-while-revalidate)</td></tr>
+<tr><td>P1</td><td>Odia and other Indic script support</td><td>Rendering, fonts and input are all easy to get wrong</td><td>Unicode, Noto Sans Oriya, font subsetting, locale files, i18n frameworks (i18next), pluralisation, mixed-script text</td></tr>
+<tr><td>P1</td><td>Low-end Android</td><td>Many students use 2–3 GB RAM phones</td><td>JS bundle size, avoiding heavy frameworks, lazy loading, Android Go constraints</td></tr>
+<tr><td>P1</td><td>WCAG accessibility</td><td>Screen readers, contrast, touch targets</td><td>WCAG 2.1 AA, ARIA, keyboard navigation</td></tr>
+<tr><td>P1</td><td>Non-smartphone access</td><td>A real path for students with feature phones</td><td>SMS command interfaces, USSD, IVR, missed-call triggers, kiosks, proxy submission by a warden or class representative</td></tr>
+<tr><td>P2</td><td>Voice and icon-first UI</td><td>For lower-literacy and multilingual users</td><td>speech-to-text, pictorial navigation</td></tr>
+</table>
+
+<h2>7. Data modelling and analytics (for the admin dashboard)</h2>
+<table>
+<tr><th>Priority</th><th>Topic</th><th>What to research</th><th>Key terms</th></tr>
+<tr><td>P0</td><td>One generic request model</td><td>Gate pass, complaint and certificate share status, assignee and timeline</td><td>polymorphic schema, workflow engine basics, JSONB for type-specific fields</td></tr>
+<tr><td>P1</td><td>Ageing and resolution-time metrics</td><td>Define them precisely before building charts</td><td>percentiles (median, p90) instead of means, cohort definitions</td></tr>
+<tr><td>P1</td><td>Repeat-issue detection</td><td>Same room, same asset, same category</td><td>grouping keys, time windows, similarity or fuzzy matching</td></tr>
+<tr><td>P1</td><td>Dashboard query performance</td><td>Heavy aggregations can slow the whole app</td><td>materialised views, pre-aggregation, indexed time ranges</td></tr>
+<tr><td>P2</td><td>Complaint auto-routing</td><td>Keyword rules first, ML only if needed</td><td>text classification baseline, confusion matrix, human override</td></tr>
+<tr><td>P2</td><td>Demand prediction</td><td>Mess and facility load</td><td>simple time-series baselines, seasonality</td></tr>
+</table>
+
+<h2>8. Adoption and migration (the brief explicitly asks for this)</h2>
+<table>
+<tr><th>Priority</th><th>Topic</th><th>What to research</th><th>Key terms</th></tr>
+<tr><td>P0</td><td>Data migration</td><td>Students, rooms, fee heads, timetables, staff roles</td><td>CSV and Excel import, validation, deduplication, dry-run imports, rollback</td></tr>
+<tr><td>P0</td><td>Phased rollout</td><td>Pilot one hostel block, run in parallel with paper</td><td>pilot, parallel run, cutover, success metrics</td></tr>
+<tr><td>P1</td><td>Integration with legacy systems</td><td>Existing ERP or attendance systems usually have no API</td><td>CSV drops, read-only sync, adapters</td></tr>
+<tr><td>P1</td><td>Change management</td><td>The register and the "one person who knows everything" are political</td><td>champions, training, incentives to switch</td></tr>
+<tr><td>P1</td><td>Identity source of truth</td><td>Who is a valid student, and how do you onboard them</td><td>college roll numbers, official email, one-time activation</td></tr>
+</table>
+
+<h2>9. Ops, quality and demo readiness</h2>
+<table>
+<tr><th>Priority</th><th>Topic</th><th>What to research</th><th>Key terms</th></tr>
+<tr><td>P1</td><td>Observability</td><td>Know it's broken before the judges do</td><td>structured logging, error tracking (Sentry), health endpoints, basic metrics</td></tr>
+<tr><td>P1</td><td>Testing the critical paths</td><td>Auth, authorisation and state transitions matter most</td><td>unit, integration and end-to-end tests (Playwright), test data builders</td></tr>
+<tr><td>P1</td><td>CI/CD and environments</td><td>Reproducible deploys</td><td>GitHub Actions, staging vs production, env configs, Docker</td></tr>
+<tr><td>P1</td><td>Seed and demo data</td><td>Realistic data makes the dashboard credible</td><td>realistic names, ageing distributions, planted repeat issues</td></tr>
+<tr><td>P2</td><td>Hosting and cost</td><td>A free tier may sleep or throttle mid-demo</td><td>cold starts, free-tier limits, a fallback local run</td></tr>
+<tr><td>P2</td><td>Feature flags</td><td>Hide unfinished modules safely</td><td>toggles, dark launches</td></tr>
+</table>
+
+<h2>Vibe-coding failure checklist (verify before the demo)</h2>
+<p>These are the mistakes I'd specifically check for in any AI-generated code:</p>
+<ul>
+  <li>Endpoints that check login but <strong>not ownership</strong> (any user can read any ID).</li>
+  <li>Roles enforced only in the <strong>UI</strong>, not on the server.</li>
+  <li>Secrets or API keys in the repo or front-end bundle.</li>
+  <li>CORS set to <code>*</code>, and debug mode left on in production.</li>
+  <li>No pagination, so list endpoints return thousands of rows.</li>
+  <li>Missing indexes on filter and sort columns.</li>
+  <li>Notification sending <strong>inside</strong> the request handler (it blocks and times out).</li>
+  <li>Two simultaneous approvals both succeeding.</li>
+  <li>Timestamps taken from the <strong>client</strong> clock.</li>
+  <li>A delete button that erases history the audit trail needs.</li>
+  <li>Error messages leaking stack traces or SQL.</li>
+  <li>Random-looking but guessable IDs, or sequential IDs in QR codes.</li>
+  <li>Seed data and test accounts left in the final build.</li>
+</ul>
+
+<h2>Suggested research order (fits your 6-day plan)</h2>
+<table>
+<tr><th>When</th><th>Topics</th><th>Time</th></tr>
+<tr><td>Before Day 1</td><td>Section 0 (capacity numbers), authorisation, state machine, signed QR, idempotency</td><td>3–4 h</td></tr>
+<tr><td>Day 1–2</td><td>Auth design, DB indexing and pagination, job queues for notifications</td><td>3 h</td></tr>
+<tr><td>Day 3–4</td><td>PWA and offline sync, Odia i18n, SMS gateway realities, dashboard queries</td><td>4 h</td></tr>
+<tr><td>Day 5</td><td>Load test, security checklist, backups, performance budget</td><td>3 h</td></tr>
+<tr><td>Day 6</td><td>Adoption note, migration plan, privacy and DPDP framing</td><td>2 h</td></tr>
+</table>
+<p>That adds up to about 15–16 hours of research. Skip every <strong>P2</strong> if you are short of time.</p>
+
+<h2>What would impress judges most</h2>
+<ol>
+  <li>A measured load test result (for example, 400 concurrent users with p95 under a stated figure), not just a claim.</li>
+  <li>A demonstrated authorisation test, such as trying to open another student's request and getting denied.</li>
+  <li>A signed, single-use gate-pass QR.</li>
+  <li>The same flow working offline and on a throttled connection.</li>
+</ol>
+
+<p>If you'd like, I can turn any section into a deeper brief with the specific decisions to make, or turn the P0 items into a build-ready security and scalability checklist for the project.</p>
+
+</body>
+</html>
