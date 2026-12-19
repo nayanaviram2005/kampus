@@ -1,0 +1,3 @@
+registration_no,full_name,date_of_birth,gender,mobile,college_email,branch_code,residence_type,permanent_address,personal_email,preferred_language,permanent_district,permanent_pin
+2301289501,Ananya Das,2005-03-14,F,9437012345,2301289501@students.example,CSE,hosteller,"At Baripada, Dist Mayurbhanj, Odisha",ananya.das@mail.example,or,Mayurbhanj,757001
+2301289502,Rohit Nayak,17/08/2004,M,9861098765,2301289502@students.example,ME,day_scholar,"Plot 12, Patia, Bhubaneswar",,en,Khordha,751024
