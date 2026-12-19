@@ -1,0 +1,145 @@
+/*
+  KAMPUS design tokens: "Zine".
+  Risograph print on warm paper. Two inks (indigo and vermilion) that overprint, a spot of
+  yellow tape, dark ink for text. No rounded rectangles: shape comes from circles, ragged
+  paper-cut edges, tape and rubber stamps. Names from the earlier theme are kept so every
+  page keeps resolving; they now point at the print inks.
+*/
+@font-face {
+  font-family: "Fraunces";
+  src: url("../fonts/fraunces.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("../fonts/fraunces-italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Mono";
+  src: url("../fonts/dm-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Mono";
+  src: url("../fonts/dm-mono-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+:root {
+  --canvas: #f1e9d8; /* paper */
+  --surface: #f8f2e4; /* lighter sheet laid on the paper */
+  --surface-solid: #fffaf0;
+  --ink: #26214a;
+  --ink-2: #4a4570;
+  --ink-3: #635d8a;
+  --line: rgba(38, 33, 74, 0.28);
+  --dots: rgba(38, 33, 74, 0.13);
+
+  --violet: #4b3fd8; /* indigo ink */
+  --violet-strong: #3a2fb8;
+  --violet-soft: #d9d3f3;
+  --deep: #4b3fd8;
+  --deep-2: #4b3fd8;
+  --on-violet: #f8f2e4;
+  --coral: #ff4f2b; /* vermilion ink */
+  --on-coral: #1d1a3d;
+  --tape: #ffd84a;
+  --on-tape: #26214a;
+
+  /* the pastel cards are the same inks, screened back */
+  --lav: #d9d3f3;
+  --lav-ink: #2b2380;
+  --mint: #ffe9a3;
+  --mint-ink: #4a3a05;
+  --rose: #ffc9b8;
+  --rose-ink: #6a1d0a;
+  --sky: #cfd0f5;
+  --sky-ink: #25257a;
+  --sun: #ffe38a;
+  --sun-ink: #4a3a05;
+  --peach: #ffd2c2;
+  --peach-ink: #6a1d0a;
+
+  --ok: #1f7a4d;
+  --warn: #8a5a00;
+  --bad: #c4331a;
+  --ok-bg: #cfe9d6;
+  --ok-ink: #0f4a2c;
+  --warn-bg: #ffe38a;
+  --warn-ink: #4a3300;
+  --bad-bg: #ffc9b8;
+  --bad-ink: #6a1d0a;
+
+  --shadow-ink: rgba(75, 63, 216, 0.55);
+  --raise: 4px 4px 0 var(--shadow-ink);
+  --raise-sm: 2px 2px 0 var(--shadow-ink);
+  --inset: none;
+  --pressed: none;
+  --hi: transparent;
+  --lo: transparent;
+
+  --r-sm: 0;
+  --r-md: 0;
+  --r-lg: 0;
+  --r-pill: 0;
+  --gap: 14px;
+  --pad: 20px;
+
+  --font: "Fraunces", "Noto Serif", "Noto Sans Oriya", "Nirmala UI", "Kalinga", Georgia, serif;
+  --mono: "DM Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --nav-h: 84px;
+  --sidebar-w: 84px;
+}
+
+/* dark base = "Muted": near-black with charcoal cards and dim ink tints */
+:root[data-scheme="dark"] {
+  --canvas: #0a0a0b;
+  --surface: #131314;
+  --surface-solid: #1b1b1d;
+  --ink: #f1e9d8;
+  --ink-2: #d2cdc2;
+  --ink-3: #aca79c;
+  --line: rgba(241, 233, 216, 0.3);
+  --dots: rgba(241, 233, 216, 0.06);
+  --violet: #9a92ff;
+  --violet-strong: #b1abff;
+  --violet-soft: #26262b;
+  --deep: #4b3fd8;
+  --deep-2: #4b3fd8;
+  --on-violet: #0a0a0b;
+  --coral: #ff6a47;
+  --on-coral: #0a0a0b;
+  --lav: #1f1f24;
+  --lav-ink: #e7e5ff;
+  --mint: #2a2410;
+  --mint-ink: #ffe9a3;
+  --rose: #2c1a14;
+  --rose-ink: #ffd3c4;
+  --sky: #1c1d26;
+  --sky-ink: #dcdcff;
+  --sun: #2a2410;
+  --sun-ink: #ffe9a3;
+  --peach: #2c1a14;
+  --peach-ink: #ffd8ca;
+  --ok-bg: #12261c;
+  --ok-ink: #cdf3e0;
+  --warn-bg: #2a2410;
+  --warn-ink: #ffe9a3;
+  --bad-bg: #2c1a14;
+  --bad-ink: #ffd3c4;
+  --shadow-ink: rgba(255, 106, 71, 0.55);
+  }
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

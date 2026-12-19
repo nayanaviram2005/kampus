@@ -1,0 +1,620 @@
+/*
+  KAMPUS "Zine" layer. Loaded after app.css, so it re-skins every component without touching
+  the pages. Rules of the look:
+    - no rounded rectangles; circles for round things, ragged paper-cut edges for blocks
+    - flat ink, hard offset "misregistration" shadows, never blurred ones
+    - mono (DM Mono) for labels, serif (Fraunces) for everything people read
+    - texture is one halftone layer, removed in lite mode
+*/
+
+/* ---------- paper ---------- */
+body {
+  background-color: var(--canvas);
+  font-optical-sizing: auto;
+  font-size: 15px;
+  line-height: 1.5;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(var(--dots) 1px, transparent 1.3px);
+  background-size: 7px 7px;
+}
+#root {
+  position: relative;
+  z-index: 1;
+}
+[data-lite] body::before {
+  display: none;
+}
+::selection {
+  background: var(--tape);
+  color: var(--on-tape);
+}
+
+/* ---------- type ---------- */
+h1 {
+  font-size: 30px;
+  font-weight: 650;
+  font-style: italic;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+h2 {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+h3 {
+  font-size: 16px;
+  font-weight: 700;
+}
+a {
+  color: var(--violet-strong);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
+.caption,
+.hint,
+.kv dt,
+.head__me p {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.01em;
+}
+.field > span,
+.chip,
+.week span {
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.field > span {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--violet-strong);
+}
+:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+
+/* ---------- surfaces: sheets of paper, ink outline ---------- */
+.card,
+.item,
+.week span,
+.input,
+select.input,
+textarea.input,
+.banner {
+  border-radius: 0;
+}
+.card {
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  box-shadow: var(--raise);
+}
+.card--flat {
+  box-shadow: none;
+}
+.item {
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  box-shadow: var(--raise-sm);
+}
+.item--unread {
+  border-color: var(--coral);
+  box-shadow: 3px 3px 0 var(--coral);
+}
+.tint {
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+}
+.avatar {
+  border-radius: 50%;
+  background: var(--tape);
+  color: var(--on-tape);
+  border: 1.5px solid var(--ink);
+}
+.empty svg {
+  filter: grayscale(0.2);
+}
+
+/* ---------- hero: two overprinting circles ---------- */
+.hero {
+  border-radius: 0;
+  background: var(--violet);
+  color: var(--on-violet);
+  box-shadow: 6px 6px 0 var(--coral);
+  border: 1.5px solid var(--ink);
+}
+.hero h1 {
+  font-size: 44px;
+  font-style: italic;
+}
+.hero .caption {
+  color: #f8f2e4;
+  opacity: 0.9;
+}
+.hero__art {
+  display: none;
+}
+.hero::before,
+.hero::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.hero::before {
+  right: -34px;
+  top: -40px;
+  width: 150px;
+  height: 150px;
+  background: var(--coral);
+}
+.hero::after {
+  right: 42px;
+  top: 22px;
+  width: 104px;
+  height: 104px;
+  background: var(--tape);
+}
+.hero > * {
+  position: relative;
+  z-index: 1;
+}
+.hero .ring__centre {
+  background: var(--canvas);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+.hero .ring circle:first-child {
+  stroke: rgba(38, 33, 74, 0.25);
+}
+.hero .ring circle:last-child {
+  stroke: var(--ink);
+}
+.hero .ring__centre .caption {
+  display: none;
+}
+
+/* ---------- tiles ---------- */
+.tile {
+  border-radius: 0;
+  border: 1.5px solid var(--ink);
+  box-shadow: var(--raise-sm);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.tile:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.tile:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+.tile__icon {
+  border-radius: 50%;
+  background: var(--canvas);
+  border: 1.5px solid var(--ink);
+  box-shadow: none;
+}
+.tile strong {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- buttons: cut paper and tape ---------- */
+.btn {
+  border-radius: 0;
+  border: 1.5px solid var(--ink);
+  background: var(--surface-solid);
+  color: var(--ink);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  box-shadow: var(--raise-sm);
+}
+.btn:hover {
+  box-shadow: 4px 4px 0 var(--ink);
+  transform: translate(-1px, -1px);
+}
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+.btn--primary,
+.btn--cta {
+  background: var(--ink);
+  color: var(--canvas);
+  border-color: var(--ink);
+  box-shadow: 4px 4px 0 var(--coral);
+}
+.btn--cta {
+  background: var(--violet);
+  color: var(--on-violet);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.btn--ghost {
+  background: transparent;
+  box-shadow: none;
+  border-style: dashed;
+}
+.btn--danger {
+  color: var(--bad);
+  border-color: var(--bad);
+}
+.btn--sm {
+  font-size: 14px;
+}
+.iconbtn {
+  border: 1.5px solid var(--ink);
+  background: var(--surface-solid);
+  box-shadow: var(--raise-sm);
+}
+
+/* ---------- form fields ---------- */
+.input,
+select.input,
+textarea.input {
+  background: var(--surface-solid);
+  border: 0;
+  border-bottom: 2.5px solid var(--ink);
+  border-top: 1.5px dotted var(--line);
+  border-left: 1.5px dotted var(--line);
+  border-right: 1.5px dotted var(--line);
+  box-shadow: none;
+  font-size: 16px;
+}
+.input:focus {
+  outline: none;
+  border-bottom-color: var(--coral);
+  background: var(--tape);
+  color: var(--on-tape);
+}
+.error {
+  font-family: var(--mono);
+  font-weight: 500;
+  color: var(--bad);
+}
+
+/* ---------- segmented control: a row of tabs ---------- */
+.seg {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  gap: 0;
+  border-bottom: 2px solid var(--ink);
+}
+.seg button {
+  border-radius: 0;
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 12px;
+  font-weight: 500;
+  border-right: 1.5px dotted var(--line);
+}
+.seg button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--canvas);
+  box-shadow: none;
+}
+
+/* ---------- chips become rubber stamps ---------- */
+.chip {
+  border-radius: 0;
+  background: transparent;
+  color: var(--violet-strong);
+  border: 1.5px solid currentColor;
+  font-size: 10.5px;
+  font-weight: 500;
+  padding: 2px 8px;
+  transform: rotate(-2deg);
+}
+.chip--ok { background: transparent; color: var(--ok); }
+.chip--warn { background: transparent; color: var(--warn); }
+.chip--bad { background: transparent; color: var(--bad); }
+.chip--info { background: transparent; color: var(--violet-strong); }
+
+/* ---------- navigation ---------- */
+.pillnav {
+  border-radius: 0;
+  background: var(--ink);
+  border: 1.5px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--coral);
+  padding: 6px;
+  gap: 4px;
+}
+.pillnav a {
+  border-radius: 50%;
+  color: var(--canvas);
+}
+.pillnav a[aria-current="page"] {
+  background: var(--tape);
+  color: var(--on-tape);
+}
+.pillnav .dot {
+  border-radius: 50%;
+  background: var(--coral);
+  color: var(--on-coral);
+  border: 1.5px solid var(--ink);
+  font-family: var(--mono);
+}
+.dash__side {
+  border-radius: 0;
+  background: var(--violet);
+  border: 1.5px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--coral);
+}
+.dash__side a,
+.dash__side button {
+  border-radius: 50%;
+  color: var(--on-violet);
+}
+.dash__side a[aria-current="page"] {
+  background: var(--tape);
+  color: var(--on-tape);
+}
+
+/* ---------- brand ---------- */
+.brand__mark {
+  border-radius: 50%;
+  background: var(--violet);
+  color: var(--on-violet);
+  border: 1.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--coral);
+}
+.initial {
+  border-radius: 50%;
+  background: var(--coral);
+  color: var(--on-coral);
+  border: 1.5px solid var(--ink);
+  box-shadow: none;
+  font-weight: 700;
+}
+.head__me strong {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- week strip, meters, charts ---------- */
+.week span {
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  font-size: 10px;
+}
+.week .today {
+  background: var(--coral);
+  color: var(--on-coral);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.week .today b {
+  color: var(--on-coral);
+}
+.track {
+  border-radius: 0;
+  background: var(--surface-solid);
+  border: 1.5px solid var(--ink);
+  box-shadow: none;
+}
+.track > i {
+  border-radius: 0;
+  background: var(--violet);
+}
+.ring__centre {
+  box-shadow: none;
+  border: 1.5px solid var(--ink);
+}
+.bars div {
+  border-radius: 0;
+  border: 1.5px solid var(--ink);
+  box-shadow: none;
+}
+.bars div i {
+  border-radius: 0;
+  background: var(--coral);
+}
+.heat td {
+  border-radius: 0;
+  border: 1.5px solid var(--ink);
+}
+.timeline li::before {
+  background: none;
+  border-left: 2px dotted var(--ink-3);
+  width: 0;
+}
+.timeline li::after {
+  background: var(--coral);
+  border: 1.5px solid var(--ink);
+  box-shadow: none;
+}
+.sectionhead {
+  border-bottom: 2px dotted var(--line);
+  padding-bottom: 4px;
+}
+
+/* ---------- QR frame: a print taped on ---------- */
+.qrframe {
+  border-radius: 0;
+  background: #fff;
+  border: 1.5px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--coral);
+  transform: rotate(-1deg);
+}
+.qrframe > div {
+  border-radius: 0;
+  box-shadow: none;
+  background: #fff;
+}
+
+/* ---------- verdicts and notices ---------- */
+.verdict {
+  border-radius: 0;
+  font-style: italic;
+  border: 3px double currentColor;
+  transform: rotate(-1deg);
+}
+.banner {
+  border: 1.5px dashed currentColor;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.toast {
+  border-radius: 0;
+  background: var(--tape);
+  color: var(--on-tape);
+  border: 1.5px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  font-style: italic;
+  transform: translateX(-50%) rotate(-1deg);
+}
+.toast--bad {
+  background: var(--coral);
+  color: var(--on-coral);
+}
+.skeleton {
+  border-radius: 0;
+}
+.thumb {
+  border-radius: 0;
+  border: 1.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--shadow-ink);
+}
+.video {
+  border-radius: 0;
+  border: 1.5px solid var(--ink);
+}
+.queuebar {
+  background: var(--tape);
+  color: var(--on-tape);
+  font-family: var(--mono);
+}
+.phone {
+  border-radius: 0;
+  border: 1.5px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--coral);
+}
+.phone .sms,
+.phone .sms--out {
+  border-radius: 0;
+}
+.switch input {
+  border-radius: 999px; /* a switch is a pill by nature */
+  box-shadow: none;
+  border: 1.5px solid var(--ink);
+}
+.card--active {
+  outline: 3px solid var(--coral);
+}
+.ask {
+  background: rgba(23, 20, 43, 0.6);
+}
+
+/* ---------- lite mode keeps the shapes but drops all effects ---------- */
+[data-lite] .hero::before,
+[data-lite] .hero::after {
+  display: none;
+}
+[data-lite] .hero {
+  background: var(--violet);
+}
+html[data-contrast] {
+  --ink-3: var(--ink);
+}
+
+/* ---------- bell: centred icon, small dot at its top-right ---------- */
+.iconbtn {
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.iconbtn .bell__dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--coral);
+  border: 2px solid var(--surface-solid);
+}
+
+/* ---------- checklists: every row gets its own ink stripe ---------- */
+.list > .item,
+.list > a.card,
+.stack > a.card,
+.stack > .card.row,
+.screen > .card.row {
+  border-left-width: 8px;
+  border-left-color: var(--coral);
+}
+.list > :nth-child(4n + 2),
+.stack > :nth-child(4n + 2):is(.card),
+.screen > :nth-child(4n + 2):is(.card) {
+  border-left-color: var(--violet);
+}
+.list > :nth-child(4n + 3),
+.stack > :nth-child(4n + 3):is(.card),
+.screen > :nth-child(4n + 3):is(.card) {
+  border-left-color: var(--tape);
+}
+.list > :nth-child(4n + 4),
+.stack > :nth-child(4n + 4):is(.card),
+.screen > :nth-child(4n + 4):is(.card) {
+  border-left-color: var(--ok);
+}
+.list > .item--unread {
+  border-left-color: var(--coral);
+}
+
+/* =====================================================================
+   DARK: near-black, charcoal cards, dim ink tints (the "muted" style).
+   ===================================================================== */
+:root[data-scheme="dark"] .hero,
+:root[data-scheme="dark"] .dash__side,
+:root[data-scheme="dark"] .btn--cta,
+:root[data-scheme="dark"] .brand__mark {
+  background: var(--deep);
+  color: #f1e9d8;
+}
+:root[data-scheme="dark"] .btn--cta { box-shadow: 4px 4px 0 var(--coral); }
+:root[data-scheme="dark"] .dash__side a,
+:root[data-scheme="dark"] .dash__side button { color: #f1e9d8; }
+:root[data-scheme="dark"] .ask { background: rgba(0, 0, 0, 0.7); }
+:root[data-scheme="dark"] .item,
+:root[data-scheme="dark"] .card { background: #121213; }
+
+/* ---- muted: charcoal cards, dim ink tints, soft cream outlines ---- */
+:root[data-scheme="dark"] .tint,
+:root[data-scheme="dark"] .tile { border-color: rgba(241, 233, 216, 0.55); }
+
+/* ---- shared status colours and rows in dark ---- */
+:root[data-scheme="dark"] .chip--ok { color: #6fd9a2; }
+:root[data-scheme="dark"] .chip--warn { color: #e7c24a; }
+:root[data-scheme="dark"] .chip--bad { color: #f08a72; }
+:root[data-scheme="dark"] .avatar { background: #5a470a; color: #ffe38a; border-color: rgba(241, 233, 216, 0.45); }
+:root[data-scheme="dark"] .week .today { box-shadow: 3px 3px 0 rgba(241, 233, 216, 0.5); }
+:root[data-scheme="dark"] .list > .item,
+:root[data-scheme="dark"] .list > a.card,
+:root[data-scheme="dark"] .stack > a.card,
+:root[data-scheme="dark"] .stack > .card.row,
+:root[data-scheme="dark"] .screen > .card.row { border-left-width: 6px; border-left-color: #c2432a; }
+:root[data-scheme="dark"] .list > :nth-child(4n + 2) { border-left-color: #6a60e0; }
+:root[data-scheme="dark"] .list > :nth-child(4n + 3) { border-left-color: #c9a21c; }
+:root[data-scheme="dark"] .list > :nth-child(4n + 4) { border-left-color: #2f9d6a; }
+
+/* the QR frame is always white paper, so its text must always be dark ink */
+.qrframe,
+.qrframe .caption,
+.qrframe .hint {
+  color: #3a3560;
+}
