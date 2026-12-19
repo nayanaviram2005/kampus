@@ -37,7 +37,7 @@ def check(
     return None
 
 
-def uri(secret: str, account: str, issuer: str = "BPUT KAMPUS") -> str:
+def uri(secret: str, account: str, issuer: str = "KAMPUS") -> str:
     from urllib.parse import quote
 
     return f"otpauth://totp/{quote(issuer)}:{quote(account)}?secret={secret}&issuer={quote(issuer)}"
